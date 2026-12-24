@@ -12,9 +12,11 @@ export function createSky(): Sky {
   sky.frustumCulled = false;
   const u = sky.material.uniforms;
   u.sunPosition.value.copy(SUN_DIRECTION);
-  u.rayleigh.value = 1.0;
-  u.mieCoefficient.value = 0.005;
-  u.mieDirectionalG.value = 0.82;
+  // Air plus pur qu'à la valeur par défaut : bleu plus franc, horizon moins laiteux.
+  u.turbidity.value = 1.6;
+  u.rayleigh.value = 1.6;
+  u.mieCoefficient.value = 0.003;
+  u.mieDirectionalG.value = 0.8;
   return sky;
 }
 

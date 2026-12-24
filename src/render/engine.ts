@@ -94,7 +94,8 @@ export class Engine {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // Neutre : garde les teintes (vert des forêts, bleu de l'eau) au lieu de les délaver comme l'ACES.
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -106,8 +107,8 @@ export class Engine {
     this.scene.environmentIntensity = 0.4;
     this.scene.fog = new THREE.Fog(0xc9dce8, 260, 900);
 
-    this.scene.add(new THREE.HemisphereLight(0xd6e8f5, 0x5a5238, 0.35));
-    this.sun = new THREE.DirectionalLight(0xffe9c8, 2.2);
+    this.scene.add(new THREE.HemisphereLight(0xd6e8f5, 0x5a5238, 0.3));
+    this.sun = new THREE.DirectionalLight(0xffe9c8, 2.6);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(SHADOW_RES, SHADOW_RES);
     const sc = this.sun.shadow.camera;
