@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Terra Imperium : un jeu de stratégie en temps réel original. Récoltez, bâtissez et conquérez la terre." />
+    <meta name="theme-color" content="#15110c" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2315110c'/%3E%3Cpath d='M10 48 L32 14 L54 48 Z' fill='%23c9a24a'/%3E%3Ccircle cx='32' cy='40' r='6.5' fill='%232f6fd0'/%3E%3C/svg%3E"
+    />
+    <title>Terra Imperium</title>
+  </head>
+  <body>
+    <noscript>Terra Imperium nécessite JavaScript et WebGL pour fonctionner.</noscript>
+    <canvas id="scene" aria-label="Carte de jeu"></canvas>
+
+    <div id="hud" class="hidden">
+      <header id="topbar">
+        <div class="res" id="res-food" title="Nourriture"><span class="ico ico-food"></span><span class="label">Nourriture</span><span class="val">0</span></div>
+        <div class="res" id="res-wood" title="Bois"><span class="ico ico-wood"></span><span class="label">Bois</span><span class="val">0</span></div>
+        <div class="res" id="res-gold" title="Or"><span class="ico ico-gold"></span><span class="label">Or</span><span class="val">0</span></div>
+        <div class="res" id="res-stone" title="Pierre"><span class="ico ico-stone"></span><span class="label">Pierre</span><span class="val">0</span></div>
+        <div class="res" id="res-pop" title="Population"><span class="ico ico-pop"></span><span class="label">Population</span><span class="val">0 / 0</span></div>
+        <div class="spacer"></div>
+        <div id="age">Âge sombre</div>
+        <div id="clock">00:00</div>
+        <button id="btn-pause" class="ghost" type="button">Pause</button>
+        <button id="btn-menu" class="ghost" type="button">Menu</button>
+      </header>
+
+      <div id="messages" aria-live="polite"></div>
+
+      <div id="bottom">
+        <div id="minimap-wrap">
+          <canvas id="minimap" width="240" height="240" aria-label="Mini-carte"></canvas>
+          <p class="mini-hint">Clic : vue · clic droit : déplacer</p>
+        </div>
+
+        <section id="info">
+          <h2 id="info-name">Aucune sélection</h2>
+          <div id="info-owner"></div>
+          <p id="info-desc">Cliquez sur une unité ou un bâtiment. Glissez la souris pour sélectionner plusieurs unités. Clic droit pour donner un ordre.</p>
+          <div id="info-hp" class="hidden">
+            <div class="bar"><div id="info-hp-fill"></div></div>
+            <span id="info-hp-text"></span>
+          </div>
+          <div id="info-status"></div>
+          <div id="info-stack"></div>
+        </section>
+
+        <section id="commands">
+          <div id="cmd-title">Commandes</div>
+          <div id="cmd-grid"></div>
+          <div id="cmd-queue" class="hidden"></div>
+        </section>
+      </div>
+    </div>
+
+    <div id="box" class="hidden"></div>
+
+    <!-- Accueil -->
+    <main id="menu-main" class="screen hidden">
+      <div class="card home">
+        <p class="kicker">Stratégie en temps réel</p>
+        <h1>Terra Imperium</h1>
+        <p class="tagline">Récoltez, bâtissez, conquérez. Un empire naît d'un seul villageois.</p>
+
+        <form id="form-start" autocomplete="off">
+          <div class="grid-2">
+            <label>Taille de la carte
+              <select id="opt-size"></select>
+            </label>
+            <label>Difficulté
+              <select id="opt-difficulty"></select>
+            </label>
+          </div>
+          <label>Graine de carte <span class="muted">(même graine, même carte)</span>
+            <div class="seed-row">
+              <input id="opt-seed" type="text" maxlength="12" inputmode="numeric" />
+              <button id="btn-seed" class="ghost small" type="button">Au hasard</button>
+            </div>
+          </label>
+          <button id="btn-start" class="primary" type="submit">Nouvelle partie</button>
+        </form>
+
+        <div class="row">
+          <button id="btn-help-main" class="ghost" type="button">Aide et commandes</button>
+          <button id="btn-sound-main" class="ghost" type="button">Musique : activée</button>
+        </div>
+        <button id="btn-quit" class="ghost desktop-only" type="button">Quitter</button>
+        <div id="fatal" class="hidden" role="alert"></div>
+        <footer class="foot">
+          <span id="app-version"></span>
+          <span class="sep">·</span>
+          <a id="link-releases" href="#" target="_blank" rel="noopener">Télécharger la version de bureau</a>
+        </footer>
+      </div>
+    </main>
+
+    <!-- Aide -->
+    <main id="menu-help" class="screen hidden">
+      <div class="card wide">
+        <h2>Aide et commandes</h2>
+        <div class="help-grid">
+          <section>
+            <h3>Caméra</h3>
+            <ul>
+              <li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou flèches : déplacer (compatible AZERTY)</li>
+              <li>Bord de l'écran : défilement</li>
+              <li>Molette : zoom · <kbd>+</kbd> <kbd>-</kbd></li>
+              <li><kbd>←</kbd> <kbd>→</kbd> : tourner la vue</li>
+              <li>Clic molette maintenu : glisser la carte</li>
+              <li><kbd>Espace</kbd> ou <kbd>H</kbd> : revenir au centre-ville</li>
+            </ul>
+          </section>
+          <section>
+            <h3>Sélection et ordres</h3>
+            <ul>
+              <li>Clic gauche : sélectionner · glisser : sélection multiple</li>
+              <li>Double-clic : toutes les unités du même type</li>
+              <li><kbd>Maj</kbd> + clic : ajouter ou retirer</li>
+              <li>Clic droit : se déplacer, récolter, construire ou attaquer</li>
+              <li><kbd>G</kbd> puis clic : attaque en mouvement</li>
+              <li><kbd>X</kbd> : arrêter les unités</li>
+            </ul>
+          </section>
+          <section>
+            <h3>Construction</h3>
+            <ul>
+              <li>Villageois sélectionné : touches <kbd>1</kbd> à <kbd>7</kbd> pour les bâtiments</li>
+              <li>Clic gauche pour poser, <kbd>Échap</kbd> ou clic droit pour annuler</li>
+              <li><kbd>Maj</kbd> + clic : poser plusieurs bâtiments d'affilée</li>
+              <li>Bâtiment de production sélectionné : cliquez une unité pour la former</li>
+              <li>Clic droit au sol : point de ralliement des unités formées</li>
+            </ul>
+          </section>
+          <section>
+            <h3>Partie</h3>
+            <ul>
+              <li><kbd>P</kbd> : pause · <kbd>Échap</kbd> : pause ou annulation</li>
+              <li><kbd>M</kbd> : couper ou rétablir la musique</li>
+              <li>Survivez, récoltez, puis détruisez les bâtiments adverses pour gagner.</li>
+              <li>Les villageois récoltent le bois, la nourriture, l'or et la pierre.</li>
+            </ul>
+          </section>
+        </div>
+        <p class="muted small-print">Terra Imperium est un jeu original : son univers, ses personnages, son style graphique et sa musique sont créés pour ce projet.</p>
+        <button id="btn-help-back" class="primary" type="button">Retour</button>
+      </div>
+    </main>
+
+    <!-- Menu pause -->
+    <div id="menu-pause" class="overlay hidden">
+      <div class="card small">
+        <h2>Pause</h2>
+        <button id="btn-resume" class="primary" type="button">Reprendre (P)</button>
+        <button id="btn-pause-help" class="ghost" type="button">Aide et commandes</button>
+        <button id="btn-pause-sound" class="ghost" type="button">Musique : activée</button>
+        <button id="btn-pause-main" class="ghost" type="button">Quitter la partie</button>
+      </div>
+    </div>
+
+    <!-- Fin de partie -->
+    <div id="menu-end" class="overlay hidden">
+      <div class="card small">
+        <h2 id="end-title">Victoire</h2>
+        <p id="end-text"></p>
+        <button id="btn-replay" class="primary" type="button">Rejouer sur une nouvelle carte</button>
+        <button id="btn-end-main" class="ghost" type="button">Menu principal</button>
+      </div>
+    </div>
+
+    <!-- Mises à jour (application de bureau) -->
+    <div id="update-banner" class="hidden" role="status">
+      <span id="update-text"></span>
+      <button id="btn-update-install" class="primary small hidden" type="button">Redémarrer et mettre à jour</button>
+      <button id="btn-update-close" class="ghost small" type="button">Fermer</button>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

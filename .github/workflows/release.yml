@@ -1,0 +1,63 @@
+name: Release Windows
+
+# Publie l'installateur Windows (EXE) sur GitHub Releases à chaque version nouvelle.
+# Le fichier latest.yml, publié avec l'installateur, sert aux mises à jour automatiques.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-windows
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Lire la version
+        id: version
+        shell: bash
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Vérifier si la version est déjà publiée
+        id: check
+        shell: bash
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v${{ steps.version.outputs.version }}" > /dev/null 2>&1; then
+            echo "publier=false" >> "$GITHUB_OUTPUT"
+            echo "La version v${{ steps.version.outputs.version }} est déjà publiée : rien à faire."
+          else
+            echo "publier=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Renseigner le dépôt GitHub pour les mises à jour
+        if: steps.check.outputs.publier == 'true'
+        shell: bash
+        run: |
+          node -e "const fs = require('fs'); const p = JSON.parse(fs.readFileSync('package.json', 'utf8')); const [owner, repo] = process.env.GITHUB_REPOSITORY.split('/'); p.build.publish[0].owner = owner; p.build.publish[0].repo = repo; p.repository.url = 'git+https://github.com/' + process.env.GITHUB_REPOSITORY + '.git'; fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');"
+
+      - name: Installer les dépendances
+        if: steps.check.outputs.publier == 'true'
+        run: npm ci
+
+      - name: Vérifier et construire
+        if: steps.check.outputs.publier == 'true'
+        run: npm run build
+
+      - name: Construire l'installateur et publier la release
+        if: steps.check.outputs.publier == 'true'
+        run: npx electron-builder --win --x64 --publish always
