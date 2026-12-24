@@ -36,10 +36,18 @@ jobs:
       - name: Vérifier si la version est déjà publiée
         id: check
         shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/v${{ steps.version.outputs.version }}" > /dev/null 2>&1; then
-            echo "publier=false" >> "$GITHUB_OUTPUT"
-            echo "La version v${{ steps.version.outputs.version }} est déjà publiée : rien à faire."
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null 2>&1; then
+            # Le tag existe : la release doit contenir l'installateur, sinon il faut une nouvelle version.
+            if gh release view "v$VERSION" --json assets --jq '.assets[].name' | grep -q '\.exe$'; then
+              echo "publier=false" >> "$GITHUB_OUTPUT"
+              echo "La version v$VERSION est déjà publiée avec son installateur : rien à faire."
+            else
+              echo "::error::La version v$VERSION existe sans installateur. Augmentez la version dans package.json."
+              exit 1
+            fi
           else
             echo "publier=true" >> "$GITHUB_OUTPUT"
           fi
@@ -58,6 +66,15 @@ jobs:
         if: steps.check.outputs.publier == 'true'
         run: npm run build
 
-      - name: Construire l'installateur et publier la release
+      - name: Créer la release avant d'envoyer les fichiers
+        # electron-builder envoie plusieurs fichiers en parallèle. Sans release existante, chaque envoi
+        # tente de la créer, et l'un d'eux échoue. On la crée donc ici, une seule fois.
+        if: steps.check.outputs.publier == 'true'
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Terra Imperium $VERSION" --notes "Installateur Windows (un clic, sans droits administrateur) et mises à jour automatiques."
+
+      - name: Construire l'installateur et envoyer les fichiers
         if: steps.check.outputs.publier == 'true'
         run: npx electron-builder --win --x64 --publish always

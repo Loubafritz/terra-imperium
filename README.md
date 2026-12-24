@@ -69,7 +69,7 @@ En local, `build.publish.owner` vaut `OWNER` dans `package.json` : les mises à 
 2. Poussez le commit sur `main`.
 3. Le workflow **Release Windows** construit l'installateur, puis publie la release `v<version>` avec `latest.yml`, le fichier utilisé par les mises à jour.
 
-Si le tag `v<version>` existe déjà, le workflow ne fait rien. Le propriétaire et le nom du dépôt sont renseignés automatiquement pendant la publication.
+Si la release `v<version>` existe déjà avec son installateur, le workflow ne fait rien. Si elle existe sans installateur, il échoue et demande une nouvelle version. Le propriétaire et le nom du dépôt sont renseignés automatiquement pendant la publication.
 
 ## Intégration continue
 
