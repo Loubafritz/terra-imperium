@@ -1,5 +1,6 @@
 // Commandes de jeu partagées par le joueur et l'IA : construction, production, recherche et ordres.
 import { AGE2_COST, AGE2_TIME, BUILDINGS, UNITS } from './data';
+import { findApproach, findPath } from './pathfinding';
 import type { World } from './world';
 import type { BuildingKind, Entity, Order, Pt, UnitKind } from './types';
 
@@ -10,10 +11,87 @@ export function placeBuilding(w: World, owner: number, kind: BuildingKind, tx: n
   const def = BUILDINGS[kind];
   if (def.age > w.players[owner].age) return { ok: false, msg: "Nécessite l'Âge féodale" };
   if (!w.canPlaceBuilding(kind, tx, ty)) return { ok: false, msg: 'Emplacement invalide' };
+  if (!isReachableFromBase(w, owner, kind, tx, ty)) {
+    return { ok: false, msg: 'Emplacement inaccessible depuis le Centre-ville' };
+  }
+  if (!keepsBaseOpen(w, owner, kind, tx, ty)) {
+    return { ok: false, msg: 'Cette construction fermerait le passage vers le Centre-ville' };
+  }
   if (!w.canAfford(owner, def.cost)) return { ok: false, msg: 'Ressources insuffisantes' };
   w.pay(owner, def.cost);
   const entity = w.spawnStatic(kind, owner, tx, ty, false);
   return { ok: true, entity };
+}
+
+/**
+ * Vrai si les villageois peuvent atteindre l'emplacement depuis le Centre-ville.
+ * Un chantier enfermé ne serait jamais terminé : on le refuse dès la pose.
+ */
+export function isReachableFromBase(w: World, owner: number, kind: BuildingKind, tx: number, ty: number): boolean {
+  const tc = findTownCenter(w, owner);
+  if (!tc) return true;
+  const def = BUILDINGS[kind];
+  const approach = findApproach(w, tx, ty, def.w, def.h, tc.x, tc.y);
+  if (!approach) return false;
+  return findPath(w, tc.x, tc.y, approach.x, approach.y) !== null;
+}
+
+/**
+ * Nombre de tuiles praticables reliées au Centre-ville. Si `block` est donné, l'empreinte de ce
+ * bâtiment est comptée comme occupée (pour évaluer une pose avant de la faire).
+ */
+function openAreaFromBase(w: World, owner: number, block?: { kind: BuildingKind; tx: number; ty: number }): number {
+  const tc = findTownCenter(w, owner);
+  if (!tc) return 0;
+  const bw = block ? BUILDINGS[block.kind].w : 0;
+  const bh = block ? BUILDINGS[block.kind].h : 0;
+  const W = w.W;
+  const H = w.H;
+  const open = (i: number, j: number): boolean =>
+    w.isWalkable(i, j) && !(block && i >= block.tx && i < block.tx + bw && j >= block.ty && j < block.ty + bh);
+  let start = -1;
+  const sx = Math.floor(tc.x);
+  const sy = Math.floor(tc.y);
+  for (let r = 0; r <= 3 && start < 0; r++) {
+    for (let j = sy - r; j <= sy + r && start < 0; j++) {
+      for (let i = sx - r; i <= sx + r && start < 0; i++) {
+        if (i >= 0 && j >= 0 && i < W && j < H && open(i, j)) start = j * W + i;
+      }
+    }
+  }
+  if (start < 0) return 0;
+  const seen = new Uint8Array(W * H);
+  const queue: number[] = [start];
+  seen[start] = 1;
+  for (let h = 0; h < queue.length; h++) {
+    const cur = queue[h];
+    const cx = cur % W;
+    const cy = (cur - cx) / W;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dy === 0) continue;
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        const ni = ny * W + nx;
+        if (seen[ni] || !open(nx, ny)) continue;
+        if (dx !== 0 && dy !== 0 && (!open(cx + dx, cy) || !open(cx, cy + dy))) continue;
+        seen[ni] = 1;
+        queue.push(ni);
+      }
+    }
+  }
+  return queue.length;
+}
+
+/**
+ * Vrai si la pose ne coupe pas le Centre-ville du reste de la carte : une bâtisse qui fermerait
+ * la sortie enfermerait la base (armée et villageois ne pourraient plus en sortir).
+ */
+export function keepsBaseOpen(w: World, owner: number, kind: BuildingKind, tx: number, ty: number): boolean {
+  const before = openAreaFromBase(w, owner);
+  if (before === 0) return true;
+  return openAreaFromBase(w, owner, { kind, tx, ty }) >= before * 0.8;
 }
 
 /** Ajoute une unité à la file d'un bâtiment de production. Renvoie une erreur ou null. */

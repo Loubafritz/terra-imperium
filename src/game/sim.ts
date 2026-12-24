@@ -222,7 +222,8 @@ function updateUnit(w: World, e: Entity, dt: number): void {
       }
       if (!e.goal && !e.pathDirty) {
         const dd = Math.hypot(o.x - e.x, o.y - e.y);
-        if (dd <= 1.1 || e.fails >= 3) {
+        // Une foule qui se gêne ne peut pas toujours occuper son point exact : 2,5 cases suffisent.
+        if (dd <= 2.5 || e.fails >= 3) {
           e.order = { k: 'idle' };
         } else if (e.retry <= 0) {
           setGoal(e, o.x, o.y);
