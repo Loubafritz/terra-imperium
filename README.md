@@ -15,6 +15,22 @@ Jeu de stratégie en temps réel pour **Windows**. Récoltez les ressources, bâ
 - Musique et effets sonores générés par le jeu, sans fichier audio externe.
 - Mises à jour automatiques.
 
+## Captures d'écran
+
+![Menu principal](docs/captures/menu.jpg)
+
+*Menu principal : taille de la carte, difficulté et graine.*
+
+![Début de partie](docs/captures/base.jpg)
+
+*Début de partie : le centre-ville, des villageois et une maison.*
+
+![Vue d'ensemble de la carte](docs/captures/carte.jpg)
+
+*Vue d'ensemble de la carte vers la cinquième minute : forêts, lac et rivage.*
+
+Ces captures viennent de la version navigateur, rendue sans carte graphique : l'aspect peut légèrement différer dans l'application Windows.
+
 ## Installer le jeu
 
 1. Ouvrez la page **Releases** du dépôt GitHub.
