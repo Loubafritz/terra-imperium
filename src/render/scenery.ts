@@ -41,12 +41,14 @@ function pineCrown(): THREE.BufferGeometry {
   return merged;
 }
 
-/** Feuillu : trois masses végétales irrégulières, avec occlusion en bas. */
+/** Feuillu : cinq masses végétales irrégulières (plus une silhouette que des boules), avec occlusion en bas. */
 function broadCrown(): THREE.BufferGeometry {
   const parts = [
-    clump(1.0, 2, 0, 2.1, 0, 0.2, 2.4, 11, 0.9),
-    clump(0.72, 2, 0.42, 1.92, 0.24, 0.18, 2.8, 12, 0.9),
-    clump(0.66, 2, -0.38, 1.95, -0.28, 0.18, 2.6, 13, 0.9),
+    clump(1.0, 2, 0, 2.1, 0, 0.22, 2.4, 11, 0.9),
+    clump(0.72, 2, 0.42, 1.92, 0.24, 0.2, 2.8, 12, 0.9),
+    clump(0.66, 2, -0.38, 1.95, -0.28, 0.2, 2.6, 13, 0.9),
+    clump(0.58, 2, 0.06, 2.95, 0.04, 0.18, 3.0, 14, 0.85),
+    clump(0.5, 2, -0.5, 1.6, 0.36, 0.16, 3.2, 15, 0.85),
   ];
   const merged = mergeGeometries(parts) as THREE.BufferGeometry;
   bakeBottomAO(merged, 0.5, 1.0, 1.0, 3.2);
