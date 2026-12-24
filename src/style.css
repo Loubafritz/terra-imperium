@@ -395,11 +395,6 @@ input[type='text'] {
   white-space: nowrap;
 }
 
-.res .label {
-  font-size: 12px;
-  color: var(--ink-dim);
-}
-
 .res .val {
   font-weight: 700;
   font-size: 15px;
@@ -410,31 +405,23 @@ input[type='text'] {
   color: var(--warn);
 }
 
-.ico {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.5);
+/* Pictogrammes des ressources : icônes 3D rendues par le moteur. */
+.res-ico {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
 }
 
-.ico-food {
-  background: var(--food);
-}
-
-.ico-wood {
-  background: var(--wood);
-}
-
-.ico-gold {
-  background: var(--goldres);
-}
-
-.ico-stone {
-  background: var(--stone);
-}
-
-.ico-pop {
-  background: var(--pop);
+/* Libellés réservés aux lecteurs d'écran : le nom s'affiche dans l'infobulle. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 #age {
@@ -695,7 +682,7 @@ input[type='text'] {
   box-shadow: 0 0 0 2px rgba(240, 207, 122, 0.35), inset 0 0 14px rgba(240, 207, 122, 0.15);
 }
 
-.cmd img {
+.cmd > img {
   width: 42px;
   height: 42px;
   object-fit: contain;
@@ -736,20 +723,16 @@ input[type='text'] {
   font-weight: 600;
 }
 
-.c-food {
-  color: var(--food);
+.c {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ink);
 }
 
-.c-wood {
-  color: #d59a5c;
-}
-
-.c-gold {
-  color: var(--goldres);
-}
-
-.c-stone {
-  color: var(--stone);
+.c .res-ico {
+  width: 16px;
+  height: 16px;
 }
 
 #cmd-queue {
@@ -806,10 +789,6 @@ input[type='text'] {
 @media (max-width: 1100px) {
   #bottom {
     grid-template-columns: 210px minmax(0, 1fr) 300px;
-  }
-
-  .res .label {
-    display: none;
   }
 
   #minimap {

@@ -7,7 +7,7 @@ import type { BuildingKind, UnitKind } from '../game/types';
 
 export interface IconItem {
   key: string;
-  kind: UnitKind | BuildingKind | 'berry' | 'gold' | 'stone';
+  kind: UnitKind | BuildingKind | 'berry' | 'gold' | 'stone' | 'tree';
   type: 'unit' | 'building' | 'resource';
 }
 
@@ -35,6 +35,8 @@ export function renderIcons(items: IconItem[], size = 96): Map<string, string> {
   sun.position.set(3, 5, 4);
   scene.add(sun);
   const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+  // Direction de vue fixe, en trois quarts par-dessus : on voit le volume de chaque modèle.
+  const view = new THREE.Vector3(1.0, 0.75, 1.25).normalize();
 
   for (const item of items) {
     let root: THREE.Object3D;
@@ -44,14 +46,15 @@ export function renderIcons(items: IconItem[], size = 96): Map<string, string> {
     } else if (item.type === 'building') {
       root = makeBuildingModel(item.kind as BuildingKind, 0);
     } else {
-      root = makeResourceModel(item.kind as 'gold' | 'stone' | 'berry', 0);
+      root = makeResourceModel(item.kind as 'gold' | 'stone' | 'berry' | 'tree', 0);
     }
     scene.add(root);
     const box = new THREE.Box3().setFromObject(root);
     const c = box.getCenter(new THREE.Vector3());
-    const s = box.getSize(new THREE.Vector3());
-    const r = Math.max(s.x, s.y, s.z) * 0.62;
-    cam.position.set(c.x + r * 1.0, c.y + r * 0.75, c.z + r * 1.25);
+    // Sphère englobante : à cette distance, le modèle entier tient dans le cadre, quelle que soit sa forme.
+    const radius = box.getSize(new THREE.Vector3()).length() * 0.5;
+    const dist = (radius / Math.sin(((cam.fov / 2) * Math.PI) / 180)) * 1.02;
+    cam.position.copy(c).addScaledVector(view, dist);
     cam.lookAt(c);
     renderer.render(scene, cam);
     out.set(item.key, canvas.toDataURL('image/png'));

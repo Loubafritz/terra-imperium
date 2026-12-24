@@ -538,13 +538,15 @@ export function makeResourceModel(kind: ResourceKind | 'farm', variant = 0): THR
     const other = mesh(rockGeo(), oreMat, 0.7, 0, -0.55, 0, rot(4), 0);
     other.scale.set(0.4, 0.4, 0.4);
     g.add(other);
+    // Pépites assez grosses pour rester dorées à petite taille (icônes de la barre supérieure).
     for (const [x, y, z] of [
-      [0.2, 0.9, 0.1],
-      [-0.3, 0.8, -0.2],
-      [0.5, 0.7, 0.4],
-      [-0.1, 0.95, 0.5],
+      [0.25, 0.8, 0.15],
+      [-0.35, 0.7, -0.2],
+      [0.55, 0.65, 0.45],
+      [-0.1, 0.9, 0.5],
+      [0.1, 0.6, -0.55],
     ] as const) {
-      g.add(mesh(G.oct(0.16), m.gold, x, y, z, 0.3, rot(5), 0.2));
+      g.add(mesh(G.oct(0.26), m.gold, x, y, z, 0.3, rot(5), 0.2));
     }
   } else if (kind === 'stone') {
     const a = mesh(rockGeo(), stoneMat, -0.35, 0, 0.2, 0, rot(1), 0);
@@ -554,6 +556,19 @@ export function makeResourceModel(kind: ResourceKind | 'farm', variant = 0): THR
     const c = mesh(rockGeo(), stoneMat, 0.05, 0, 0.55, 0, rot(3), 0);
     c.scale.set(0.42, 0.4, 0.42);
     g.add(a, b, c);
+  } else if (kind === 'tree') {
+    // Tas de rondins : ressource « bois », pour la barre supérieure et les coûts.
+    const log = G.cyl(0.2, 0.2, 1.3, 10, 1.2);
+    for (const [x, y, z] of [
+      [0, 0.2, -0.42],
+      [0, 0.2, 0],
+      [0, 0.2, 0.42],
+      [0, 0.564, -0.21],
+      [0, 0.564, 0.21],
+      [0, 0.928, 0],
+    ] as const) {
+      g.add(mesh(log, m.bark, x, y, z, 0, 0, Math.PI / 2));
+    }
   } else if (kind === 'berry') {
     g.add(mesh(bushGeo(), bushMat, 0, 0, 0, 0, rot(2), 0));
     for (const [x, y, z] of [

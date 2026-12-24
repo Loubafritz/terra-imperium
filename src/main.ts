@@ -64,6 +64,7 @@ const ICON_ITEMS: IconItem[] = [
   { key: 'gold', kind: 'gold', type: 'resource' },
   { key: 'stone', kind: 'stone', type: 'resource' },
   { key: 'berry', kind: 'berry', type: 'resource' },
+  { key: 'tree', kind: 'tree', type: 'resource' },
 ];
 const icons = renderIcons(ICON_ITEMS);
 

@@ -18,6 +18,9 @@ function setVal(id: string, text: string): void {
 
 const RES_ORDER: ResType[] = ['food', 'wood', 'gold', 'stone'];
 
+/** Icône 3D de chaque ressource, la même que sur la carte : le sens ne repose plus sur la couleur seule. */
+const RES_ICON: Record<ResType, string> = { food: 'berry', wood: 'tree', gold: 'gold', stone: 'stone' };
+
 interface CmdButton {
   key: string;
   icon: string | null;
@@ -32,11 +35,16 @@ interface CmdButton {
   onClick: () => void;
 }
 
-function costHtml(cost: Partial<Record<ResType, number>> | null): string {
+/** Coût d'un bouton : pictogramme de chaque ressource suivi de son montant. */
+function costHtml(cost: Partial<Record<ResType, number>> | null, icons: Map<string, string>): string {
   if (!cost) return '';
   return (Object.keys(cost) as ResType[])
     .filter((k) => (cost[k] ?? 0) > 0)
-    .map((k) => `<span class="c c-${k}">${cost[k]}</span>`)
+    .map((k) => {
+      const src = icons.get(RES_ICON[k]);
+      const ico = src ? `<img class="res-ico" src="${src}" alt="" />` : '';
+      return `<span class="c" title="${RES_LABEL[k]}">${ico}${cost[k]}</span>`;
+    })
     .join('');
 }
 
@@ -58,6 +66,15 @@ export class Hud {
   constructor(session: Session, icons: Map<string, string>) {
     this.session = session;
     this.icons = icons;
+    this.fillTopbarIcons();
+  }
+
+  /** Remplit les pictogrammes de la barre supérieure (balises img.res-ico[data-ico]). */
+  private fillTopbarIcons(): void {
+    document.querySelectorAll<HTMLImageElement>('img.res-ico[data-ico]').forEach((img) => {
+      const src = this.icons.get(img.dataset.ico ?? '');
+      if (src) img.src = src;
+    });
   }
 
   setVisible(v: boolean): void {
@@ -308,7 +325,7 @@ export class Hud {
     btn.className = 'cmd' + (b.enabled ? '' : ' dim') + (b.active ? ' active' : '');
     btn.title = b.cost && Object.keys(b.cost).length > 0 ? `${b.title}\nCoût : ${costText(b.cost)}` : b.title;
     const icon = b.icon ? `<img src="${b.icon}" alt="" />` : `<span class="cmd-glyph">${b.glyph ?? b.label.slice(0, 2)}</span>`;
-    btn.innerHTML = `${icon}<span class="hotkey">${b.hotkey}</span><span class="cmd-label">${b.label}</span><span class="cmd-cost">${costHtml(b.cost)}</span>`;
+    btn.innerHTML = `${icon}<span class="hotkey">${b.hotkey}</span><span class="cmd-label">${b.label}</span><span class="cmd-cost">${costHtml(b.cost, this.icons)}</span>`;
     btn.addEventListener('click', () => b.onClick());
     return btn;
   }
