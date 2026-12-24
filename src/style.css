@@ -502,7 +502,8 @@ input[type='text'] {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 214px;
+  /* Assez haut pour les deux rangées de boutons de construction (la seconde était coupée). */
+  height: 252px;
   display: grid;
   grid-template-columns: 252px minmax(0, 1fr) 360px;
   border-top: 1px solid var(--line);
@@ -717,10 +718,25 @@ input[type='text'] {
 
 .cmd-cost {
   display: flex;
-  gap: 4px;
-  font-size: 11px;
+  gap: 3px;
+  font-size: 10.5px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+}
+
+/* Deux ressources sur une seule ligne, même dans une carte étroite (fenêtre minimale). */
+.cmd-cost:has(> .c + .c) {
+  gap: 2px;
+  font-size: 10px;
+}
+
+.cmd-cost:has(> .c + .c) .c {
+  gap: 2px;
+}
+
+.cmd-cost:has(> .c + .c) .res-ico {
+  width: 12px;
+  height: 12px;
 }
 
 .c {
